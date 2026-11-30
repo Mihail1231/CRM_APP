@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 import streamlit as st
+import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 from PIL import Image
@@ -843,7 +844,125 @@ div[data-testid="stElementContainer"]:has(.sbux-official-footer) {
     margin-bottom: 0 !important;
     padding-bottom: 0 !important;
 }
+/* ---- Layout breathing room  ---- */
+:root { --sbux-gutter: clamp(3rem, 7vw, 8.5rem); }
+section.main .block-container,
+[data-testid="stMainBlockContainer"] {
+    padding-left: var(--sbux-gutter) !important;
+    padding-right: var(--sbux-gutter) !important;
+}
+.sbux-navbar {
+    margin: 0 calc(-1 * var(--sbux-gutter)) 2.25rem calc(-1 * var(--sbux-gutter));
+    padding: 0.95rem var(--sbux-gutter);
+}
+.sbux-official-footer {
+    margin: 4.5rem calc(-1 * var(--sbux-gutter)) 0 calc(-1 * var(--sbux-gutter));
+}
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: 1.25rem; }
+.sbux-hero { margin-bottom: 2rem; }
+.sbux-section-heading { margin: 2rem 0 0.9rem 0; }
+.sbux-card, .sbux-card-pine, .sbux-card-mint { margin-bottom: 1.4rem; }
+[data-testid="stTabs"] { margin-top: 1.25rem; }
+/* ---- Workflow step indicator ---- */
+.sbux-steps {
+    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    margin: 0 0 1.75rem 0;
+}
+.sbux-step {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.82rem; font-weight: 700; color: #8A9590;
+}
+.sbux-step-num {
+    width: 1.6rem; height: 1.6rem; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1.5px solid #C9D3CF; font-size: 0.78rem; background: #FFFFFF;
+}
+.sbux-step.done { color: #1E3932; }
+.sbux-step.done .sbux-step-num { background: #00754A; border-color: #00754A; color: #FFFFFF; }
+.sbux-step.current { color: #00754A; }
+.sbux-step.current .sbux-step-num { border-color: #00754A; color: #00754A; box-shadow: 0 0 0 3px #D4E9E2; }
+.sbux-step-line { flex: 0 0 2.25rem; height: 1.5px; background: #C9D3CF; }
+.sbux-step-line.done { background: #00754A; }
+.sbux-log-table { table-layout: fixed; width: 100%; }
+.sbux-log-table th, .sbux-log-table td { font-size: 0.82rem !important; padding: 0.7rem 0.75rem !important; vertical-align: top; line-height: 1.45; word-break: normal; overflow-wrap: anywhere; }
+.sbux-log-table th { font-size: 0.72rem !important; vertical-align: middle; }
+.sbux-log-pass { font-weight: 700; color: #00754A; white-space: nowrap; }
+.sbux-log-table .sbux-status-queued, .sbux-log-table .sbux-status-revision { display: inline-block; white-space: normal; font-size: 0.74rem; }
+.sbux-brand-group { align-items: center; text-align: center; }
+.sbux-nav-left { align-items: flex-start; }
+.sbux-nav-links { margin-top: -0.2rem; }
+/* ---- Design pass : hero, pill tabs, motion, segment colours ---- */
+.sbux-hero { background: linear-gradient(135deg, #1E3932 0%, #1E3932 42%, #00754A 100%) !important; }
+.sbux-hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1.5px, transparent 1.7px);
+    background-size: 22px 22px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+}
+.sbux-hero > * { position: relative; z-index: 1; }
+div[data-baseweb="tab-list"] { gap: 0.5rem !important; border-bottom: none !important; }
+button[data-baseweb="tab"] {
+    border-radius: 9999px !important; padding: 0.55rem 1.15rem !important;
+    background: #F2F0EB !important; border-bottom: none !important;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+button[data-baseweb="tab"]:hover { background: #D4E9E2 !important; transform: translateY(-1px); }
+button[data-baseweb="tab"][aria-selected="true"] { background: #00754A !important; color: #FFFFFF !important; border-bottom: none !important; }
+button[data-baseweb="tab"][aria-selected="true"] p { color: #FFFFFF !important; }
+div[data-baseweb="tab-highlight"], div[data-baseweb="tab-border"] { display: none !important; }
+@keyframes sbuxFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.sbux-hero, .sbux-steps, .sbux-result-head, .sbux-blueprint-card, .sbux-card, .sbux-card-pine, .sbux-card-mint,
+.rednote-card, .sbux-geo-card, .sbux-gov-header, .sbux-table, .sbux-wecom-box {
+    animation: sbuxFadeUp 0.55s ease backwards;
+}
+.sbux-card-pine, .sbux-geo-card { animation-delay: 0.12s; }
+.sbux-table, .sbux-wecom-box { animation-delay: 0.2s; }
+.sbux-card, .sbux-card-pine, .sbux-card-mint, .sbux-blueprint-card, .rednote-card, .sbux-geo-card {
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.sbux-card:hover, .sbux-card-pine:hover, .sbux-card-mint:hover, .sbux-blueprint-card:hover, .rednote-card:hover, .sbux-geo-card:hover {
+    transform: translateY(-3px); box-shadow: 0 10px 24px rgba(30, 57, 50, 0.10);
+}
+.stButton > button, .stDownloadButton > button { transition: transform 0.15s ease, box-shadow 0.15s ease !important; }
+.stButton > button:hover, .stDownloadButton > button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0, 117, 74, 0.18) !important; }
+@keyframes sbuxPop { 0% { transform: scale(0.6); } 70% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes sbuxGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes sbuxPulse { 0%, 100% { box-shadow: 0 0 0 3px #D4E9E2; } 50% { box-shadow: 0 0 0 7px #E8F3EE; } }
+.sbux-step.done .sbux-step-num { animation: sbuxPop 0.45s ease backwards; }
+.sbux-step-line.done { transform-origin: left center; animation: sbuxGrow 0.5s ease backwards; }
+.sbux-step.current .sbux-step-num { animation: sbuxPulse 1.8s ease-in-out infinite; }
+.sbux-ico svg { width: 1.05em; height: 1.05em; vertical-align: -0.17em; margin-right: 0.45rem; }
+.sbux-seg-pill {
+    display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.74rem; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 0.28rem 0.8rem; border-radius: 9999px;
+    margin: 0 0.4rem 0.35rem 0; border: 1px solid transparent;
+}
+.sbux-seg-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; display: inline-block; }
+[data-testid="stTabs"] [role="tablist"] { gap: 0.65rem !important; border-bottom: none !important; box-shadow: none !important; }
+[data-testid="stTabs"] [role="tab"] {
+    border-radius: 9999px !important; padding: 0.55rem 1.15rem !important; margin: 0 !important;
+    background: #F2F0EB !important; border: none !important; box-shadow: none !important;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+[data-testid="stTabs"] [role="tab"]:hover { background: #D4E9E2 !important; transform: translateY(-1px); }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background: #00754A !important; color: #FFFFFF !important; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] * { color: #FFFFFF !important; }
+[data-testid="stTabs"] [data-baseweb="tab-highlight"], [data-testid="stTabs"] [data-baseweb="tab-border"] { display: none !important; }
+.sbux-log-table th { overflow-wrap: normal !important; word-break: keep-all; }
+[data-testid="stTabs"] [role="tablist"] > :not([role="tab"]) { display: none !important; }
+[data-testid="stTabs"] [role="tablist"]::before, [data-testid="stTabs"] [role="tablist"]::after,
+[data-testid="stTabs"] [role="tab"]::before, [data-testid="stTabs"] [role="tab"]::after { display: none !important; content: none !important; }
+[data-testid="stTabs"] [role="tablist"] { border: none !important; background-image: none !important; padding: 4px 2px 8px 2px !important; overflow: visible !important; }
+[data-testid="stTabs"] > div:first-child, [data-testid="stTabs"] > div:first-child > div { border-bottom: none !important; box-shadow: none !important; background-image: none !important; }
+[data-testid="stTabs"] [role="tab"] { border-bottom: none !important; }
+[data-testid="stTabs"] [role="tab"] * { border-bottom: none !important; box-shadow: none !important; text-decoration: none !important; }
+[data-testid="stTabs"] [role="tab"] *::before, [data-testid="stTabs"] [role="tab"] *::after { display: none !important; content: none !important; }
+[data-testid="stTabs"] [role="tab"] > div:empty, [data-testid="stTabs"] [role="tab"] > span:empty { display: none !important; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background-image: none !important; outline: none !important; }
+[data-testid="stTabs"] [role="tablist"] + div:empty, [data-testid="stTabs"] [role="tablist"] ~ div:empty { display: none !important; }
 </style>
+
 """
 
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -1084,7 +1203,7 @@ def render_cover_visual_studio(
     default_prompt: str, run_id: int, drink_label: str, active_api_key: Optional[str]
 ) -> None:
     """Isolated fragment for Xiaohongshu 3:4 cover generation so Tab 2 stays active on rerun."""
-    st.markdown("#### 🎨 Xiaohongshu 3:4 Cover Visual Generator")
+    st.markdown("#### Xiaohongshu 3:4 Cover Visual Generator")
     st.caption(
         f"Powered by `{PRIMARY_IMAGE_MODEL}` (automatic fallback to `{FALLBACK_IMAGE_MODEL}`) in 3:4 portrait ratio."
     )
@@ -1097,7 +1216,7 @@ def render_cover_visual_studio(
     )
 
     if st.button(
-        "🖼️ Generate Xiaohongshu Cover Image",
+        "Generate Xiaohongshu Cover Image",
         type="primary",
         width="stretch",
         key=f"btn_generate_cover_{run_id}",
@@ -1157,7 +1276,7 @@ def render_cover_visual_studio(
             or "starbucks_cover"
         )
         st.download_button(
-            label="⬇️ Download PNG",
+            label="Download PNG",
             data=display_bytes,
             file_name=f"rednote_cover_{safe_slug}.png",
             mime="image/png",
@@ -1167,7 +1286,6 @@ def render_cover_visual_studio(
         render_html(
             """
             <div class="sbux-card" style="text-align:center; padding: 2rem 1.2rem; border: 1.5px dashed #00754A;">
-                <div style="font-size: 2rem; margin-bottom: 0.4rem;">📸</div>
                 <div style="font-weight: 800; color: #1E3932;">3:4 Portrait Cover Preview</div>
                 <div style="font-size: 0.86rem; color: #55635E; margin-top: 0.25rem;">
                     Review or tweak the prompt above, then click <strong>Generate Xiaohongshu Cover Image</strong>.
@@ -1197,13 +1315,23 @@ def build_dispatch_csv_bytes(rows: list[dict[str, str]]) -> bytes:
     return buf.getvalue().encode("utf-8-sig")
 
 
+def upsert_dispatch_entry(entry: dict) -> None:
+    """One log row per campaign: a new decision on the same campaign updates its row instead of adding a copy."""
+    log = st.session_state.crm_dispatch_log
+    for idx, existing in enumerate(log):
+        if existing.get("_run_id") == entry.get("_run_id"):
+            log.pop(idx)
+            break
+    log.insert(0, entry)
+
+
 @st.fragment
 def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) -> None:
     """Human-in-the-Loop Governance Gate & CRM Dispatch Audit Log isolated in a fragment."""
     render_html(
-        """
+        f"""
         <div class="sbux-gov-header">
-            <div class="sbux-card-title" style="margin-bottom: 0.25rem;">🛡️ Human-in-the-Loop Governance Gate &amp; CRM Dispatch</div>
+            <div class="sbux-card-title" style="margin-bottom: 0.25rem;">{icon("shield")}Human-in-the-Loop Governance Gate &amp; CRM Dispatch</div>
             <div style="font-size: 0.86rem; color: #55635E;">
                 Agentic safety checkpoint: review brand guardrails, 4Ps blueprint, and PIPL opt-in copy before queuing for Starbucks China CRM execution.
             </div>
@@ -1232,26 +1360,35 @@ def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) ->
         "primary_channels", "Starbucks China App, WeChat Mini Program (啡快)"
     )
 
+    current_entry = next(
+        (e for e in st.session_state.crm_dispatch_log if e.get("_run_id") == run_id), None
+    )
+    if current_entry:
+        st.caption(
+            f"Current decision for this campaign: **{current_entry['Status']}**. "
+            "Clicking the other button updates the same log row."
+        )
+
     g_btn1, g_btn2 = st.columns(2, gap="medium")
     with g_btn1:
         approve_clicked = st.button(
-            "✅ Approve & Dispatch to Starbucks CRM",
+            "Approve & Dispatch to Starbucks CRM",
             type="primary",
             width="stretch",
             key=f"btn_gov_approve_{run_id}",
         )
     with g_btn2:
         reject_clicked = st.button(
-            "🚩 Reject & Flag for Revision",
+            "Reject & Flag for Revision",
             type="secondary",
             width="stretch",
             key=f"btn_gov_reject_{run_id}",
         )
 
     if approve_clicked:
-        st.session_state.crm_dispatch_log.insert(
-            0,
+        upsert_dispatch_entry(
             {
+                "_run_id": run_id,
                 "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 "Drink": meta.get("drink", ""),
                 "RFM Segment": segment_key,
@@ -1262,12 +1399,16 @@ def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) ->
                 "Reviewer Note": reviewer_note.strip() or "Approved for omnichannel CRM dispatch",
             },
         )
-        st.success("Campaign approved and logged as **Queued for Execution** in the CRM Dispatch & Audit Log.")
+        st.session_state.dispatch_notice = (
+            "success",
+            "Campaign approved and logged as **Queued for Execution**. See it in the **DISPATCH** tab.",
+        )
+        st.rerun(scope="app")
 
     if reject_clicked:
-        st.session_state.crm_dispatch_log.insert(
-            0,
+        upsert_dispatch_entry(
             {
+                "_run_id": run_id,
                 "Timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 "Drink": meta.get("drink", ""),
                 "RFM Segment": segment_key,
@@ -1278,10 +1419,29 @@ def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) ->
                 "Reviewer Note": reviewer_note.strip() or "Flagged by reviewer for creative/compliance iteration",
             },
         )
-        st.warning("Campaign flagged as **Revision Requested** in the CRM Dispatch & Audit Log.")
+        st.session_state.dispatch_notice = (
+            "warning",
+            "Campaign flagged as **Revision Requested**. See it in the **DISPATCH** tab.",
+        )
+        st.rerun(scope="app")
 
+    notice = st.session_state.get("dispatch_notice")
+    if notice:
+        kind, msg = notice
+        (st.success if kind == "success" else st.warning)(msg)
+        if st.session_state.get("result_tabs") != "DISPATCH" and st.button(
+            "Open DISPATCH tab →",
+            type="primary",
+            key=f"btn_open_dispatch_{run_id}",
+            on_click=open_dispatch_tab,
+        ):
+            st.rerun(scope="app")
+
+
+def render_dispatch_log(run_id: int) -> None:
+    """CRM Dispatch & Audit Log (shown in the DISPATCH tab once a campaign is approved or rejected)."""
     if st.session_state.crm_dispatch_log:
-        st.markdown("##### 📋 CRM Dispatch & Audit Log")
+        st.markdown("##### CRM Dispatch & Audit Log")
         log_rows_html = []
         for entry in st.session_state.crm_dispatch_log:
             status_cls = (
@@ -1291,19 +1451,23 @@ def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) ->
             )
             log_rows_html.append(
                 f"<tr>"
-                f"<td style='white-space:nowrap; font-size:0.82rem;'>{html.escape(entry['Timestamp'])}</td>"
-                f"<td><strong>{html.escape(entry['Drink'])}</strong></td>"
+                f"<td>{html.escape(entry['Timestamp'])}</td>"
+                f"<td>{html.escape(entry['Drink'])}</td>"
                 f"<td>{html.escape(entry['RFM Segment'])}</td>"
                 f"<td>{html.escape(entry['Creator Voice'])}</td>"
-                f"<td style='font-size:0.82rem;'>{html.escape(entry['Target Channels'])}</td>"
-                f"<td style='white-space:nowrap; font-weight:700; color:#00754A;'>{html.escape(entry['Guardrails'])}</td>"
+                f"<td>{html.escape(entry['Target Channels'])}</td>"
+                f"<td class='sbux-log-pass'>{html.escape(entry['Guardrails'])}</td>"
                 f"<td><span class='{status_cls}'>{html.escape(entry['Status'])}</span></td>"
-                f"<td style='font-size:0.82rem;'>{html.escape(entry['Reviewer Note'])}</td>"
+                f"<td>{html.escape(entry['Reviewer Note'])}</td>"
                 f"</tr>"
             )
         render_html(
             f"""
-            <table class="sbux-table">
+            <table class="sbux-table sbux-log-table">
+                <colgroup>
+                    <col style="width: 10%;"><col style="width: 14%;"><col style="width: 13%;"><col style="width: 11%;">
+                    <col style="width: 15%;"><col style="width: 10%;"><col style="width: 12%;"><col style="width: 15%;">
+                </colgroup>
                 <thead>
                     <tr>
                         <th>Timestamp</th>
@@ -1322,14 +1486,98 @@ def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) ->
             </table>
             """
         )
+        editable = [e for e in st.session_state.crm_dispatch_log if "_run_id" in e]
+        if editable:
+            st.markdown("##### Change a decision")
+            labels = {
+                e["_run_id"]: f'{e["Timestamp"]} · {e["Drink"]} · {e["Status"]}' for e in editable
+            }
+            c_pick, c_ok, c_ko = st.columns([2.4, 1, 1], gap="small", vertical_alignment="bottom")
+            with c_pick:
+                picked = st.selectbox(
+                    "Campaign in the log",
+                    options=[e["_run_id"] for e in editable],
+                    format_func=lambda rid: labels.get(rid, str(rid)),
+                    key="dispatch_edit_pick",
+                )
+            new_status = None
+            with c_ok:
+                if st.button("Approve", type="primary", width="stretch", key="dispatch_edit_approve"):
+                    new_status = ("Queued for Execution", "Approved for omnichannel CRM dispatch (decision changed)")
+            with c_ko:
+                if st.button("Flag for revision", width="stretch", key="dispatch_edit_reject"):
+                    new_status = ("Revision Requested", "Flagged for creative/compliance iteration (decision changed)")
+            if new_status:
+                for e in st.session_state.crm_dispatch_log:
+                    if e.get("_run_id") == picked:
+                        e["Status"], e["Reviewer Note"] = new_status
+                        e["Timestamp"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                st.rerun()
+
         st.markdown("")
         st.download_button(
-            label="⬇️ Download CRM Dispatch Log (.csv)",
+            label="Download CRM Dispatch Log (.csv)",
             data=build_dispatch_csv_bytes(st.session_state.crm_dispatch_log),
             file_name="starbucks_crm_dispatch_log.csv",
             mime="text/csv",
             key=f"btn_download_dispatch_csv_{run_id}_{len(st.session_state.crm_dispatch_log)}",
         )
+
+
+SBUX_ICONS = {
+    "compass": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>',
+    "search": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    "sparkle": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>',
+    "shield": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
+}
+
+
+def icon(name: str) -> str:
+    return f'<span class="sbux-ico">{SBUX_ICONS.get(name, "")}</span>'
+
+
+def segment_theme(segment: str) -> dict:
+    """Colour code per Rewards segment: Prospect = mint, Green Star = Starbucks green, At-Risk Gold = gold."""
+    seg = (segment or "").lower()
+    if "gold" in seg:
+        return {"accent": "#A9853A", "border": "#CBA258", "soft": "#F6EEDC", "name": "At-Risk Gold"}
+    if "green" in seg:
+        return {"accent": "#00754A", "border": "#00754A", "soft": "#D4E9E2", "name": "Green Star"}
+    return {"accent": "#2E8B6E", "border": "#6CC3A4", "soft": "#E6F4EE", "name": "Prospect"}
+
+
+def _save_cover_to_history() -> None:
+    for entry in st.session_state.campaign_history:
+        if entry["run_id"] == st.session_state.campaign_run_id:
+            entry["cover_image_bytes"] = st.session_state.cover_image_bytes
+            entry["cover_image_model"] = st.session_state.cover_image_model
+            entry["cover_image_note"] = st.session_state.cover_image_note
+
+
+def load_campaign_from_history() -> None:
+    """Callback: show a previously generated campaign (to review, approve or reject it again)."""
+    target = st.session_state.history_pick
+    if target == st.session_state.campaign_run_id:
+        return
+    _save_cover_to_history()
+    for entry in st.session_state.campaign_history:
+        if entry["run_id"] == target:
+            st.session_state.campaign_result = entry["campaign"]
+            st.session_state.campaign_raw_json = entry["raw_json"]
+            st.session_state.assembled_prompt = entry["prompt"]
+            st.session_state.campaign_meta = entry["meta"]
+            st.session_state.agent_steps = entry["agent_steps"]
+            st.session_state.campaign_run_id = entry["run_id"]
+            st.session_state.cover_image_bytes = entry.get("cover_image_bytes")
+            st.session_state.cover_image_model = entry.get("cover_image_model", "")
+            st.session_state.cover_image_note = entry.get("cover_image_note")
+            st.session_state.dispatch_notice = None
+            st.session_state.result_tabs = "STRATEGY"
+            break
+
+
+def open_dispatch_tab() -> None:
+    st.session_state.result_tabs = "DISPATCH"
 
 
 def apply_demo_preset(preset_id: str) -> None:
@@ -1358,6 +1606,11 @@ st.session_state.setdefault("cover_image_model", "")
 st.session_state.setdefault("cover_image_note", None)
 st.session_state.setdefault("crm_dispatch_log", [])
 st.session_state.setdefault("active_preset_notice", None)
+st.session_state.setdefault("agent_steps", [])
+st.session_state.setdefault("dispatch_notice", None)
+st.session_state.setdefault("campaign_history", [])
+st.session_state.setdefault("gen_durations", [])
+st.session_state.setdefault("collapse_after_run", False)
 
 # Form control session defaults (enables instant one-click demo presets)
 st.session_state.setdefault("ui_language", OUTPUT_LANGUAGES[0])
@@ -1423,7 +1676,7 @@ with st.sidebar:
     )
 
     st.markdown("---")
-    with st.expander("📚 Starbucks Knowledge Base Preview", expanded=False):
+    with st.expander("Starbucks Knowledge Base Preview", expanded=False):
         st.markdown(get_knowledge_base_preview_markdown())
 
 
@@ -1458,9 +1711,7 @@ render_html(
         <span class="sbux-hero-eyebrow">MKT 6013 CRM Project • Omnichannel Retention &amp; Seeding</span>
         <h1>Starbucks China "Luckin-Counter" Agentic CRM Studio</h1>
         <p>
-            Transform competitor short-form promos or seasonal menu launches into RFM-segmented Douyin/Reels scripts,
-            AIGC storyboards, Xiaohongshu (RedNote) seeding posts, and 3:4 portrait cover visuals — grounded strictly
-            in Starbucks China coffee craft, Third Place warmth, and Rewards loyalty exclusivity.
+            Turn competitor promos or seasonal launches into segment-targeted Douyin scripts, Xiaohongshu posts and cover visuals.
         </p>
     </section>
     """
@@ -1470,131 +1721,173 @@ render_html(
 # 6. One-Click Demo Presets, Dual-Mode Controls & Rewards CRM Selectors
 # ---------------------------------------------------------------------------
 
-render_html('<div class="sbux-preset-bar-label">⚡ One-Click MKT 6013 Live Demo Presets</div>')
-p_cols = st.columns(3, gap="small")
-for p_col, (preset_id, preset_cfg) in zip(p_cols, DEMO_PRESETS.items()):
-    with p_col:
-        st.button(
-            preset_cfg["button_label"],
-            type="secondary",
-            width="stretch",
-            key=f"btn_{preset_id}",
-            on_click=apply_demo_preset,
-            args=(preset_id,),
+has_campaign = st.session_state.campaign_result is not None
+_steps = ["Input", "Targeting", "Generate", "Review", "Approve"]
+_decided = has_campaign and any(
+    e.get("_run_id") == st.session_state.campaign_run_id for e in st.session_state.crm_dispatch_log
+)
+_done = 5 if _decided else (3 if has_campaign else 0)
+_current = set() if _decided else ({3, 4} if has_campaign else {0, 1})
+_parts = []
+for _i, _label in enumerate(_steps):
+    _cls = "done" if _i < _done else ("current" if _i in _current else "")
+    _num = "&#10003;" if _i < _done else str(_i + 1)
+    if _i:
+        _parts.append(
+            f'<div class="sbux-step-line {"done" if _i <= _done else ""}" style="animation-delay:{_i * 0.12:.2f}s"></div>'
+        )
+    _parts.append(
+        f'<div class="sbux-step {_cls}"><span class="sbux-step-num" style="animation-delay:{_i * 0.12:.2f}s">{_num}</span>{_label}</div>'
+    )
+render_html('<div class="sbux-steps">' + "".join(_parts) + "</div>")
+
+if has_campaign:
+    _m = st.session_state.campaign_meta
+    _settings_label = f"Campaign settings — {_m.get('drink', '')} · {_m.get('segment', '')} · {_m.get('voice', '')}"
+else:
+    _settings_label = "Campaign settings"
+with st.expander(_settings_label, expanded=not has_campaign):
+
+    render_html('<div class="sbux-preset-bar-label">One-Click MKT 6013 Live Demo Presets</div>')
+    p_cols = st.columns(3, gap="small")
+    for p_col, (preset_id, preset_cfg) in zip(p_cols, DEMO_PRESETS.items()):
+        with p_col:
+            st.button(
+                preset_cfg["button_label"],
+                type="secondary",
+                width="stretch",
+                key=f"btn_{preset_id}",
+                on_click=apply_demo_preset,
+                args=(preset_id,),
+            )
+
+    if st.session_state.active_preset_notice:
+        st.info(
+            f"Loaded **{st.session_state.active_preset_notice}** — controls & Bilingual output pre-filled. "
+            "Click **Generate CRM Counter-Campaign** below."
         )
 
-if st.session_state.active_preset_notice:
-    st.info(
-        f"Loaded **{st.session_state.active_preset_notice}** — controls & Bilingual output pre-filled. "
-        "Click **Generate CRM Counter-Campaign** below."
+    input_mode_label = st.radio(
+        "Select Campaign Input Mode",
+        options=[
+            "Mode 1 — Competitor Video Counter-Strike",
+            "Mode 2 — Direct Seasonal Launch",
+        ],
+        key="ui_input_mode",
+        horizontal=True,
     )
+    is_video_mode = input_mode_label.startswith("Mode 1")
 
-input_mode_label = st.radio(
-    "Select Campaign Input Mode",
-    options=[
-        "Mode 1 — Competitor Video Counter-Strike",
-        "Mode 2 — Direct Seasonal Launch",
-    ],
-    key="ui_input_mode",
-    horizontal=True,
-)
-is_video_mode = input_mode_label.startswith("Mode 1")
+    uploaded_video = None
+    selected_drink: Optional[str] = None
+    campaign_notes: str = ""
 
-uploaded_video = None
-selected_drink: Optional[str] = None
-campaign_notes: str = ""
-
-with st.container():
-    if is_video_mode:
-        v_col1, v_col2 = st.columns([1.2, 1.0], gap="large")
-        with v_col1:
-            uploaded_video = st.file_uploader(
-                "Upload Competitor Promo Clip (.mp4 / .mov)",
-                type=["mp4", "mov"],
-                help="Uploaded securely via Gemini File API, analyzed, and deleted immediately after generation.",
-            )
-            if uploaded_video is not None:
-                st.video(uploaded_video)
-        with v_col2:
-            drink_choices = (
-                ["Auto-Select Best Starbucks Counter Drink"]
-                + list(STARBUCKS_KB["featured_drinks"].keys())
-                + ["Custom Drink..."]
-            )
-            counter_drink_choice = st.selectbox(
-                "Starbucks Counter Beverage (Optional)",
-                options=drink_choices,
-                index=0,
-            )
-            if counter_drink_choice == "Custom Drink...":
-                selected_drink = st.text_input(
-                    "Enter Custom Starbucks Drink Name",
-                    placeholder="e.g., Brown Sugar Oat Shaken Espresso (红糖燕麦冰震浓缩)",
+    with st.container():
+        if is_video_mode:
+            v_col1, v_col2 = st.columns([1.2, 1.0], gap="large")
+            with v_col1:
+                uploaded_video = st.file_uploader(
+                    "Upload Competitor Promo Clip (.mp4 / .mov)",
+                    type=["mp4", "mov"],
+                    help="Uploaded securely via Gemini File API, analyzed, and deleted immediately after generation.",
                 )
-            elif counter_drink_choice != "Auto-Select Best Starbucks Counter Drink":
-                selected_drink = counter_drink_choice
-
-            campaign_notes = st.text_area(
-                "Optional Campaign Angle / Strategic Notes",
-                placeholder="e.g., Counter a fast-paced ¥9.9 coupon video by spotlighting freshly pulled espresso aroma and Gold member bespoke customization.",
-                height=115,
-            )
-    else:
-        d_col1, d_col2 = st.columns([1.0, 1.2], gap="large")
-        with d_col1:
-            drink_options = list(STARBUCKS_KB["featured_drinks"].keys()) + ["Custom Drink..."]
-            drink_choice = st.selectbox(
-                "Featured / Seasonal Starbucks Drink",
-                options=drink_options,
-                key="ui_direct_drink",
-            )
-            if drink_choice == "Custom Drink...":
-                selected_drink = st.text_input(
-                    "Enter Custom Starbucks Drink Name",
-                    placeholder="e.g., Pistachio Velvet Oat Latte (开心果丝绒燕麦拿铁)",
+                if uploaded_video is not None:
+                    st.video(uploaded_video)
+            with v_col2:
+                drink_choices = (
+                    ["Auto-Select Best Starbucks Counter Drink"]
+                    + list(STARBUCKS_KB["featured_drinks"].keys())
+                    + ["Custom Drink..."]
                 )
-            else:
-                selected_drink = drink_choice
-                drink_meta = STARBUCKS_KB["featured_drinks"][drink_choice]
-                st.caption(f"**Flavor Profile:** {drink_meta['flavor_profile']}")
-        with d_col2:
-            campaign_notes = st.text_area(
-                "Target Occasion / Campaign Notes (Optional)",
-                placeholder="e.g., First chilly Monday morning of winter; highlight warm barista craft and effortless 啡快 pickup before the 9 AM standup.",
-                height=115,
-                key="ui_direct_notes",
-            )
+                counter_drink_choice = st.selectbox(
+                    "Starbucks Counter Beverage (Optional)",
+                    options=drink_choices,
+                    index=0,
+                )
+                if counter_drink_choice == "Custom Drink...":
+                    selected_drink = st.text_input(
+                        "Enter Custom Starbucks Drink Name",
+                        placeholder="e.g., Brown Sugar Oat Shaken Espresso (红糖燕麦冰震浓缩)",
+                    )
+                elif counter_drink_choice != "Auto-Select Best Starbucks Counter Drink":
+                    selected_drink = counter_drink_choice
 
-render_html('<div id="rewards-crm" class="sbux-section-heading">🎯 Rewards CRM Targeting &amp; Creator Voice</div>')
-crm_col1, crm_col2 = st.columns(2, gap="large")
+                campaign_notes = st.text_area(
+                    "Optional Campaign Angle / Strategic Notes",
+                    placeholder="e.g., Counter a fast-paced ¥9.9 coupon video by spotlighting freshly pulled espresso aroma and Gold member bespoke customization.",
+                    height=115,
+                )
+        else:
+            d_col1, d_col2 = st.columns([1.0, 1.2], gap="large")
+            with d_col1:
+                drink_options = list(STARBUCKS_KB["featured_drinks"].keys()) + ["Custom Drink..."]
+                _cur_drink = STARBUCKS_KB["featured_drinks"].get(st.session_state.get("ui_direct_drink", ""))
+                drink_choice = st.selectbox(
+                    "Featured / Seasonal Starbucks Drink",
+                    options=drink_options,
+                    key="ui_direct_drink",
+                    help=f"Flavor profile: {_cur_drink['flavor_profile']}" if _cur_drink else None,
+                )
+                if drink_choice == "Custom Drink...":
+                    selected_drink = st.text_input(
+                        "Enter Custom Starbucks Drink Name",
+                        placeholder="e.g., Pistachio Velvet Oat Latte (开心果丝绒燕麦拿铁)",
+                    )
+                else:
+                    selected_drink = drink_choice
+            with d_col2:
+                campaign_notes = st.text_area(
+                    "Target Occasion / Campaign Notes (Optional)",
+                    placeholder="e.g., First chilly Monday morning of winter; highlight warm barista craft and effortless 啡快 pickup before the 9 AM standup.",
+                    height=115,
+                    key="ui_direct_notes",
+                )
 
-with crm_col1:
-    selected_segment = st.selectbox(
-        "Starbucks Rewards Lifecycle Segment (RFM)",
-        options=list(REWARDS_SEGMENTS.keys()),
-        key="ui_segment",
+    render_html('<div id="rewards-crm" class="sbux-section-heading">Rewards CRM Targeting &amp; Creator Voice</div>')
+    crm_col1, crm_col2 = st.columns(2, gap="large")
+
+    with crm_col1:
+        _seg = REWARDS_SEGMENTS[st.session_state.ui_segment]
+        selected_segment = st.selectbox(
+            "Starbucks Rewards Lifecycle Segment (RFM)",
+            options=list(REWARDS_SEGMENTS.keys()),
+            key="ui_segment",
+            help=(
+                f"**RFM logic:** {_seg['rfm_logic']}\n\n"
+                f"**Focus:** {_seg['strategic_focus']}\n\n"
+                f"**Target KPIs:** {_seg['kpi_targets']}"
+            ),
+        )
+
+    with crm_col2:
+        _voice = CREATOR_VOICES[st.session_state.ui_voice]
+        selected_voice = st.selectbox(
+            "Creator Voice Matrix (Official / KOL / KOS / KOC)",
+            options=list(CREATOR_VOICES.keys()),
+            key="ui_voice",
+            help=f"**Funnel role:** {_voice['funnel_role']}\n\n**Voice:** {_voice['tone_and_style']}",
+        )
+
+    if not has_campaign:
+        render_html(
+            """
+            <style>
+            .st-key-btn_generate button { position: relative; overflow: hidden; }
+            .st-key-btn_generate button::after {
+                content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+                background: linear-gradient(100deg, transparent, rgba(255,255,255,0.30), transparent);
+                animation: sbuxShimmer 3.2s ease-in-out infinite;
+            }
+            @keyframes sbuxShimmer { 0% { left: -60%; } 55%, 100% { left: 130%; } }
+            </style>
+            """
+        )
+    generate_clicked = st.button(
+        "Generate CRM Counter-Campaign",
+        type="primary",
+        width="stretch",
+        key="btn_generate",
     )
-    seg_info = REWARDS_SEGMENTS[selected_segment]
-    st.caption(
-        f"**RFM Logic:** {seg_info['rfm_logic']}  \n"
-        f"**Focus:** {seg_info['strategic_focus']}  \n"
-        f"**Target KPIs:** {seg_info['kpi_targets']}"
-    )
-
-with crm_col2:
-    selected_voice = st.selectbox(
-        "Creator Voice Matrix (Official / KOL / KOS / KOC)",
-        options=list(CREATOR_VOICES.keys()),
-        key="ui_voice",
-    )
-    voice_info = CREATOR_VOICES[selected_voice]
-    st.caption(f"**Funnel Role:** {voice_info['funnel_role']}  \n**Voice:** {voice_info['tone_and_style']}")
-
-generate_clicked = st.button(
-    "✨ Generate CRM Counter-Campaign",
-    type="primary",
-    width="stretch",
-)
 
 # ---------------------------------------------------------------------------
 # 7. Execute Campaign Generation
@@ -1618,16 +1911,61 @@ if generate_clicked:
             has_video=bool(is_video_mode and uploaded_video is not None),
         )
 
-        spinner_msg = (
-            f"Uploading competitor video to Gemini (`{selected_model}`) and crafting your counter-campaign..."
-            if is_video_mode
-            else f"Generating Starbucks China CRM campaign with `{selected_model}`..."
-        )
-        with st.spinner(spinner_msg):
-            try:
-                video_bytes = uploaded_video.getvalue() if (is_video_mode and uploaded_video) else None
-                video_name = uploaded_video.name if (is_video_mode and uploaded_video) else None
+        video_bytes = uploaded_video.getvalue() if (is_video_mode and uploaded_video) else None
+        video_name = uploaded_video.name if (is_video_mode and uploaded_video) else None
+        steps_log: list[str] = []
 
+        with st.status("Agent is building your campaign...", expanded=True) as agent_status:
+            def _step(msg: str) -> None:
+                steps_log.append(msg)
+                st.write(msg)
+
+            _step(f"Assembled the 5-step prompt: Starbucks knowledge base, {selected_segment} rules, {selected_voice} voice")
+            if video_bytes is not None:
+                _step("Uploading the competitor video to Gemini File API and waiting until it is processed")
+            _step(f"Generating the structured campaign with `{selected_model}`")
+            last_runs = st.session_state.gen_durations
+            estimate = round(sum(last_runs[-3:]) / len(last_runs[-3:])) if last_runs else 0
+            timer_html = (
+                f"""
+                <style>
+                    body {{ margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1E3932; }}
+                    .row {{ display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }}
+                    .t {{ font-weight: 800; font-size: 15px; }}
+                    .track {{ height: 8px; background: #E8F3EE; border-radius: 99px; overflow: hidden; position: relative; }}
+                    .bar {{ height: 100%; width: 0%; background: linear-gradient(90deg, #00754A, #1E3932); border-radius: 99px; transition: width 0.25s linear; }}
+                    .indet {{ position: absolute; top: 0; left: -35%; width: 35%; height: 100%; border-radius: 99px;
+                              background: linear-gradient(90deg, transparent, #00754A, transparent); animation: slide 1.4s ease-in-out infinite; }}
+                    @keyframes slide {{ 0% {{ left: -35%; }} 100% {{ left: 100%; }} }}
+                </style>
+                <div class="row">
+                    <span>Elapsed <span class="t" id="t">0 s</span></span>
+                    <span id="hint"></span>
+                </div>
+                <div class="track"><div class="bar" id="bar"></div><div class="indet" id="indet"></div></div>
+                <script>
+                    const start = Date.now();
+                    const est = {estimate};
+                    const hint = document.getElementById("hint");
+                    hint.textContent = est > 0 ? ("Estimated ~" + est + " s (average of your last runs)") : "First run: no estimate yet";
+                    if (est > 0) document.getElementById("indet").style.display = "none";
+                    setInterval(() => {{
+                        const sec = (Date.now() - start) / 1000;
+                        document.getElementById("t").textContent = Math.floor(sec) + " s";
+                        if (est > 0) {{
+                            document.getElementById("bar").style.width = Math.min(95, (sec / est) * 100) + "%";
+                            if (sec > est) hint.textContent = "Taking a bit longer than usual...";
+                        }}
+                    }}, 250);
+                </script>
+                """
+            )
+            if hasattr(st, "iframe"):
+                st.iframe(timer_html, height=48)
+            else:
+                components.html(timer_html, height=48)
+            gen_start = time.time()
+            try:
                 campaign_obj, raw_json = generate_crm_campaign(
                     api_key=api_key,
                     model_name=selected_model,
@@ -1635,7 +1973,22 @@ if generate_clicked:
                     video_bytes=video_bytes,
                     video_filename=video_name,
                 )
+                gen_seconds = round(time.time() - gen_start)
+                st.session_state.gen_durations.append(gen_seconds)
+                _step(f"Gemini answered in {gen_seconds} s")
+                _step("Validated the output against the CampaignOutput schema (blueprint, script, storyboard, Xiaohongshu post, GEO, WeCom)")
+                gc_run = campaign_obj.guardrail_self_check
+                passed = sum(
+                    [
+                        gc_run.no_9_9_discount,
+                        gc_run.no_competitor_named_in_consumer_copy,
+                        gc_run.pricing_and_claims_grounded,
+                        gc_run.wechat_pipl_opt_in_compliant,
+                    ]
+                )
+                _step(f"Brand & PIPL guardrail self-check: {passed}/4 passed")
 
+                _save_cover_to_history()
                 st.session_state.campaign_result = campaign_obj
                 st.session_state.campaign_raw_json = raw_json
                 st.session_state.assembled_prompt = assembled_prompt
@@ -1651,10 +2004,34 @@ if generate_clicked:
                 st.session_state.cover_image_bytes = None
                 st.session_state.cover_image_model = ""
                 st.session_state.cover_image_note = None
-
-                st.success(f"Campaign generated successfully: **{campaign_obj.campaign_title}**")
+                st.session_state.agent_steps = steps_log
+                st.session_state.dispatch_notice = None
+                st.session_state.result_tabs = "STRATEGY"
+                st.session_state.campaign_history.insert(
+                    0,
+                    {
+                        "run_id": st.session_state.campaign_run_id,
+                        "time": datetime.now().strftime("%H:%M"),
+                        "title": campaign_obj.campaign_title,
+                        "campaign": campaign_obj,
+                        "raw_json": raw_json,
+                        "prompt": assembled_prompt,
+                        "meta": st.session_state.campaign_meta,
+                        "agent_steps": steps_log,
+                        "cover_image_bytes": None,
+                        "cover_image_model": "",
+                        "cover_image_note": None,
+                    },
+                )
+                st.session_state.collapse_after_run = True
+                agent_status.update(label=f"Campaign ready in {gen_seconds} s: {campaign_obj.campaign_title}", state="complete", expanded=False)
             except Exception as exc:
+                agent_status.update(label="Generation failed", state="error", expanded=True)
                 st.error(f"Generation failed: {exc}")
+
+        if st.session_state.collapse_after_run:
+            st.session_state.collapse_after_run = False
+            st.rerun()
 
 
 # ---------------------------------------------------------------------------
@@ -1666,114 +2043,138 @@ render_html('<div id="prompt-inspector"></div>')
 if st.session_state.campaign_result is not None:
     campaign: CampaignOutput = st.session_state.campaign_result
     meta = st.session_state.campaign_meta
+    seg_t = segment_theme(meta.get("segment", ""))
 
-    st.markdown("---")
+    if len(st.session_state.campaign_history) > 1:
+        _hist = st.session_state.campaign_history
+        _labels = {h["run_id"]: f'{h["time"]} · {h["title"]}' for h in _hist}
+        st.session_state.history_pick = st.session_state.campaign_run_id
+        st.selectbox(
+            "Campaign history (open a previous campaign to review, approve or reject it)",
+            options=[h["run_id"] for h in _hist],
+            format_func=lambda rid: _labels.get(rid, str(rid)),
+            key="history_pick",
+            on_change=load_campaign_from_history,
+        )
+
+    if st.session_state.agent_steps:
+        with st.status("Agent run log", state="complete", expanded=False):
+            for _msg in st.session_state.agent_steps:
+                st.write(_msg)
+
     render_html(
         f"""
-        <div style="margin-bottom: 0.7rem;">
-            <span class="sbux-badge">☕ {html.escape(meta.get('drink', ''))}</span>
-            <span class="sbux-badge">🎯 {html.escape(meta.get('segment', ''))}</span>
-            <span class="sbux-badge-neutral">🎙️ {html.escape(meta.get('voice', ''))}</span>
-            <span class="sbux-badge-neutral">🌐 {html.escape(meta.get('language', ''))}</span>
-            <span class="sbux-badge">🤖 {html.escape(meta.get('model', ''))}</span>
+        <div class="sbux-result-head" style="margin-bottom: 0.7rem;">
+            <span class="sbux-badge">{html.escape(meta.get('drink', ''))}</span>
+            <span class="sbux-seg-pill" style="background:{seg_t['soft']}; color:{seg_t['accent']}; border-color:{seg_t['border']};"><span class="sbux-seg-dot" style="background:{seg_t['border']};"></span>{html.escape(meta.get('segment', ''))}</span>
+            <span class="sbux-badge-neutral">{html.escape(meta.get('voice', ''))}</span>
+            <span class="sbux-badge-neutral">{html.escape(meta.get('language', ''))}</span>
+            <span class="sbux-badge">{html.escape(meta.get('model', ''))}</span>
         </div>
         <h3 style="color: #1E3932; margin: 0.25rem 0 0.75rem 0; font-weight: 800;">{html.escape(campaign.campaign_title)}</h3>
         """
     )
 
-    # ---- CRM Blueprint (4Ps, KPIs & A/B Test) + WeCom 1-on-1 Push Preview ----
-    bp = campaign.crm_blueprint
-    kpis_html = "".join(
-        f"<div style='margin-bottom:0.4rem;'><span class='sbux-badge'>📈 {html.escape(kpi)}</span></div>"
-        for kpi in bp.primary_kpis
-    )
-    render_html(
-        f"""
-        <div class="sbux-blueprint-card">
-            <div class="sbux-blueprint-head">
-                <div class="sbux-card-title" style="margin: 0;">🧭 4Ps, KPIs &amp; A/B Test Blueprint</div>
-                <span class="sbux-badge">📅 {html.escape(bp.campaign_period)}</span>
-            </div>
-            <div class="sbux-4p-grid">
-                <div class="sbux-4p-cell">
-                    <div class="sbux-4p-label">Product</div>
-                    {escape_br(bp.four_ps.product)}
-                </div>
-                <div class="sbux-4p-cell">
-                    <div class="sbux-4p-label">Price</div>
-                    {escape_br(bp.four_ps.price)}
-                </div>
-                <div class="sbux-4p-cell">
-                    <div class="sbux-4p-label">Promotion</div>
-                    {escape_br(bp.four_ps.promotion)}
-                </div>
-                <div class="sbux-4p-cell">
-                    <div class="sbux-4p-label">Place</div>
-                    {escape_br(bp.four_ps.place)}
-                </div>
-            </div>
-            <div class="sbux-kpi-ab-grid">
-                <div class="sbux-subpanel">
-                    <div class="sbux-4p-label">Primary Segment KPIs</div>
-                    {kpis_html}
-                </div>
-                <div class="sbux-subpanel">
-                    <div class="sbux-4p-label">A/B Creative Experiment</div>
-                    <div><strong>Control Hook (A):</strong> {escape_br(bp.ab_test.control_hook)}</div>
-                    <div style="margin-top:0.35rem;"><strong>Variant Hook (B):</strong> {escape_br(bp.ab_test.variant_hook)}</div>
-                    <div style="margin-top:0.35rem;"><strong>Hypothesis:</strong> {escape_br(bp.ab_test.hypothesis)}</div>
-                    <div style="margin-top:0.35rem; color:#00754A;"><strong>Success Metric:</strong> {escape_br(bp.ab_test.success_metric)}</div>
-                </div>
-            </div>
-        </div>
-        """
-    )
 
-    with st.expander("💬 1-on-1 WeCom / WeChat Mini Program Push Message Preview", expanded=False):
+    tab_labels = ["STRATEGY", "DOUYIN SCRIPT", "XIAOHONGSHU POST", "COMPLIANCE & PROMPT"]
+    has_dispatch_log = any(
+        entry.get("_run_id") == st.session_state.campaign_run_id
+        for entry in st.session_state.crm_dispatch_log
+    )
+    if has_dispatch_log:
+        tab_labels.append("DISPATCH")
+    if st.session_state.get("result_tabs") not in tab_labels:
+        st.session_state.result_tabs = "STRATEGY"
+    tabs = st.tabs(tab_labels, key="result_tabs", on_change="rerun")
+    tab_strategy, tab1, tab2, tab3 = tabs[:4]
+
+    # ---- STRATEGY TAB: 4Ps, KPIs & A/B Blueprint + WeCom push ----
+    with tab_strategy:
+        # ---- CRM Blueprint (4Ps, KPIs & A/B Test) + WeCom 1-on-1 Push Preview ----
+        bp = campaign.crm_blueprint
+        kpis_html = "".join(
+            f"<div style='margin-bottom:0.4rem;'><span class='sbux-badge'>{html.escape(kpi)}</span></div>"
+            for kpi in bp.primary_kpis
+        )
         render_html(
             f"""
-            <div class="sbux-wecom-box">
-                <div style="font-size:0.74rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#00754A; margin-bottom:0.45rem;">
-                    Starbucks China WeCom • Opt-In Member Trigger ({html.escape(meta.get('segment', ''))})
+            <div class="sbux-blueprint-card" style="border-top-color: {seg_t['border']};">
+                <div class="sbux-blueprint-head">
+                    <div class="sbux-card-title" style="margin: 0;">{icon("compass")}4Ps, KPIs &amp; A/B Test Blueprint</div>
+                    <span class="sbux-badge">{html.escape(bp.campaign_period)}</span>
                 </div>
-                <div>{escape_br(campaign.wecom_push_copy)}</div>
-                <div style="margin-top:0.65rem; padding-top:0.5rem; border-top:1px dashed #B9DBCD; font-size:0.76rem; color:#55635E;">
-                    🔒 PIPL Privacy Guardrail: Sent only to opted-in Starbucks Rewards members with separate location/personalization consent and 1-tap preference control.
+                <div class="sbux-4p-grid">
+                    <div class="sbux-4p-cell">
+                        <div class="sbux-4p-label">Product</div>
+                        {escape_br(bp.four_ps.product)}
+                    </div>
+                    <div class="sbux-4p-cell">
+                        <div class="sbux-4p-label">Price</div>
+                        {escape_br(bp.four_ps.price)}
+                    </div>
+                    <div class="sbux-4p-cell">
+                        <div class="sbux-4p-label">Promotion</div>
+                        {escape_br(bp.four_ps.promotion)}
+                    </div>
+                    <div class="sbux-4p-cell">
+                        <div class="sbux-4p-label">Place</div>
+                        {escape_br(bp.four_ps.place)}
+                    </div>
+                </div>
+                <div class="sbux-kpi-ab-grid">
+                    <div class="sbux-subpanel">
+                        <div class="sbux-4p-label">Primary Segment KPIs</div>
+                        {kpis_html}
+                    </div>
+                    <div class="sbux-subpanel">
+                        <div class="sbux-4p-label">A/B Creative Experiment</div>
+                        <div><strong>Control Hook (A):</strong> {escape_br(bp.ab_test.control_hook)}</div>
+                        <div style="margin-top:0.35rem;"><strong>Variant Hook (B):</strong> {escape_br(bp.ab_test.variant_hook)}</div>
+                        <div style="margin-top:0.35rem;"><strong>Hypothesis:</strong> {escape_br(bp.ab_test.hypothesis)}</div>
+                        <div style="margin-top:0.35rem; color:#00754A;"><strong>Success Metric:</strong> {escape_br(bp.ab_test.success_metric)}</div>
+                    </div>
                 </div>
             </div>
             """
         )
 
-    tab1, tab2, tab3 = st.tabs(
-        [
-            "DOUYIN/REELS SCRIPT & STORYBOARD",
-            "XIAOHONGSHU POST & COVER",
-            "PROMPT INSPECTOR",
-        ]
-    )
+        with st.expander("1-on-1 WeCom / WeChat Mini Program Push Message Preview", expanded=False):
+            render_html(
+                f"""
+                <div class="sbux-wecom-box">
+                    <div style="font-size:0.74rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:#00754A; margin-bottom:0.45rem;">
+                        Starbucks China WeCom • Opt-In Member Trigger ({html.escape(meta.get('segment', ''))})
+                    </div>
+                    <div>{escape_br(campaign.wecom_push_copy)}</div>
+                    <div style="margin-top:0.65rem; padding-top:0.5rem; border-top:1px dashed #B9DBCD; font-size:0.76rem; color:#55635E;">
+                        PIPL Privacy Guardrail: Sent only to opted-in Starbucks Rewards members with separate location/personalization consent and 1-tap preference control.
+                    </div>
+                </div>
+                """
+            )
 
     # ---- TAB 1: Douyin/Reels Video Script & Storyboard ----
     with tab1:
-        st.markdown("#### Tab 1 — 30-Sec Douyin/Reels Video Script & Storyboard")
-        td = campaign.teardown
-        render_html(
-            f"""
-            <div class="sbux-card-mint">
-                <div class="sbux-card-title">📊 {html.escape(td.mode_label)} (Internal Strategy Brief)</div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin-top: 0.65rem;">
-                    <div><strong>Hook Analysis:</strong><br>{escape_br(td.hook_analysis)}</div>
-                    <div><strong>Pacing &amp; Visual Style:</strong><br>{escape_br(td.pacing_and_visual_style)}</div>
-                    <div><strong>Offer &amp; Mechanic:</strong><br>{escape_br(td.offer_and_mechanic)}</div>
-                    <div><strong>Strategic Weakness / Gap:</strong><br>{escape_br(td.strategic_weakness_or_gap)}</div>
+        with st.expander(f"Internal strategy brief — {campaign.teardown.mode_label}", expanded=False):
+            td = campaign.teardown
+            render_html(
+                f"""
+                <div class="sbux-card-mint">
+                    <div class="sbux-card-title">{icon("search")}{html.escape(td.mode_label)} (Internal Strategy Brief)</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.9rem; margin-top: 0.65rem;">
+                        <div><strong>Hook Analysis:</strong><br>{escape_br(td.hook_analysis)}</div>
+                        <div><strong>Pacing &amp; Visual Style:</strong><br>{escape_br(td.pacing_and_visual_style)}</div>
+                        <div><strong>Offer &amp; Mechanic:</strong><br>{escape_br(td.offer_and_mechanic)}</div>
+                        <div><strong>Strategic Weakness / Gap:</strong><br>{escape_br(td.strategic_weakness_or_gap)}</div>
+                    </div>
+                    <div style="margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid #C6E2D7;">
+                        <strong>Starbucks China Counter-Angle:</strong> {escape_br(td.starbucks_counter_angle)}
+                    </div>
                 </div>
-                <div style="margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid #C6E2D7;">
-                    <strong>🌿 Starbucks China Counter-Angle:</strong> {escape_br(td.starbucks_counter_angle)}
-                </div>
-            </div>
-            """
-        )
+                """
+            )
 
-        st.markdown("#### 🎞️ 30-Second Script Architecture")
+        st.markdown("#### 30-Second Script Architecture")
         beats = [
             ("0–5s Hook", campaign.video_script.hook_0_5s, "sbux-card"),
             ("5–20s Craft & Proof", campaign.video_script.craft_proof_5_20s, "sbux-card-pine"),
@@ -1800,7 +2201,7 @@ if st.session_state.campaign_result is not None:
                     """
                 )
 
-        st.markdown("#### 🎥 Shot-by-Shot Storyboard & AIGC Video Prompts")
+        st.markdown("#### Shot-by-Shot Storyboard & AIGC Video Prompts")
         rows_html = []
         for shot in campaign.video_script.storyboard:
             rows_html.append(
@@ -1829,14 +2230,13 @@ if st.session_state.campaign_result is not None:
             """
         )
 
-        with st.expander("📋 One-Click Copy AIGC Video Prompts", expanded=False):
+        with st.expander("One-Click Copy AIGC Video Prompts", expanded=False):
             for idx, shot in enumerate(campaign.video_script.storyboard, start=1):
                 st.caption(f"Shot {idx} ({shot.timestamp})")
                 st.code(shot.aigc_video_prompt, language="text")
 
     # ---- TAB 2: Xiaohongshu (RedNote) Post & Cover Visual ----
     with tab2:
-        st.markdown("#### Tab 2 — Xiaohongshu (RedNote) Post & Cover Visual")
         xhs = campaign.xiaohongshu
         x_left, x_right = st.columns([1.15, 0.95], gap="large")
 
@@ -1865,7 +2265,7 @@ if st.session_state.campaign_result is not None:
                     <div class="rednote-title">{html.escape(xhs.title)}</div>
                     <div class="rednote-body">{escape_br(xhs.body_copy)}</div>
                     <div class="rednote-callout">
-                        <strong>☕ Barista Formula / Rewards CTA:</strong><br>
+                        <strong>Barista Formula / Rewards CTA:</strong><br>
                         {escape_br(xhs.ordering_or_rewards_callout)}
                     </div>
                     <div style="margin-bottom: 0.7rem;">
@@ -1889,7 +2289,7 @@ if st.session_state.campaign_result is not None:
                 f"""
                 <div class="sbux-geo-card">
                     <div style="font-size: 0.76rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: #00754A; margin-bottom: 0.45rem;">
-                        🤖 GEO (Generative Engine Optimization) Readiness
+                        {icon("sparkle")}GEO (Generative Engine Optimization) Readiness
                     </div>
                     <div style="margin-bottom: 0.5rem;">
                         <strong>Target AI Query:</strong> “{html.escape(geo.target_ai_query)}”
@@ -1912,7 +2312,6 @@ if st.session_state.campaign_result is not None:
 
     # ---- TAB 3: Prompt Inspector (Documentation) ----
     with tab3:
-        st.markdown("#### Tab 3 — Prompt Inspector (Documentation)")
         gc = campaign.guardrail_self_check
         g_col1, g_col2, g_col3, g_col4 = st.columns(4)
         g_col1.metric("No RMB 9.9 Discounting", "PASS ✅" if gc.no_9_9_discount else "CHECK ⚠️")
@@ -1930,22 +2329,28 @@ if st.session_state.campaign_result is not None:
         )
         st.caption(f"**Brand & Privacy Compliance Note:** {gc.compliance_note}")
 
-        st.markdown("#### 🧾 Exact 5-Step Assembled Prompt Sent to Gemini")
+        st.markdown("#### Exact 5-Step Assembled Prompt Sent to Gemini")
         st.download_button(
-            label="⬇️ Download Prompt (.txt)",
+            label="Download Prompt (.txt)",
             data=st.session_state.assembled_prompt.encode("utf-8"),
             file_name="starbucks_crm_prompt.txt",
             mime="text/plain",
         )
-        st.code(st.session_state.assembled_prompt, language="markdown")
+        with st.expander("Full 5-step prompt sent to Gemini", expanded=False):
+            st.code(st.session_state.assembled_prompt, language="markdown")
 
-        with st.expander("🗂️ Raw Structured JSON Output (Pydantic CampaignOutput)", expanded=False):
+        with st.expander("Raw Structured JSON Output (Pydantic CampaignOutput)", expanded=False):
             try:
                 st.json(json.loads(st.session_state.campaign_raw_json))
             except Exception:
                 st.code(st.session_state.campaign_raw_json, language="json")
 
-    # ---- Human-in-the-Loop Governance Gate & CRM Dispatch Log ----
+    # ---- DISPATCH TAB: CRM Dispatch & Audit Log (only once something was approved/rejected) ----
+    if has_dispatch_log:
+        with tabs[4]:
+            render_dispatch_log(run_id=st.session_state.campaign_run_id)
+
+    # ---- Human-in-the-Loop Governance Gate (approve / reject) below the tabs ----
     render_governance_gate(
         campaign=campaign,
         meta=meta,
@@ -1955,11 +2360,11 @@ else:
     render_html(
         """
         <div class="sbux-card" style="margin-top: 0.9rem;">
-            <div class="sbux-card-title">🚀 Ready to Build Your Starbucks China Counter-Campaign</div>
+            <div class="sbux-card-title">Ready to Build Your Starbucks China Counter-Campaign</div>
             <p style="margin: 0; font-size: 0.92rem; color: #364540; line-height: 1.6;">
-                Choose <strong>Mode 1</strong> to upload a competitor promotional clip (<code>.mp4</code> / <code>.mov</code>)
-                for multimodal viral teardown, or use <strong>Mode 2 — Direct Seasonal Launch</strong> to craft an RFM-segmented
-                Douyin storyboard, Xiaohongshu seeding post, and 3:4 cover visual right away.
+                In <strong>Campaign settings</strong> above, select <strong>Mode 1 — Competitor Video Counter-Strike</strong>:
+                an upload field for a competitor clip (<code>.mp4</code> / <code>.mov</code>) appears. Or keep
+                <strong>Mode 2 — Direct Seasonal Launch</strong> to start from a Starbucks drink, no video needed.
             </p>
         </div>
         """
