@@ -39,8 +39,10 @@ Map our studio directly to the **3 Pillars of Modern CRM + Governance** taught i
 - **Step 2 — Grounded 5-Step Prompt Assembly (`starbucks_crm.py`):** Injects 2026 Starbucks China store/JV context, approved pastry cross-sell pairings, anchor pricing (`Tall ~¥30`, `Grande ~¥33`, `Flat White ~¥35`), RFM rules, Creator Voice tone, and PIPL privacy constraints.
 - **Step 3 — Secure Multimodal Inference (`google-genai`):**
   - Video clips upload via `client.files.upload()`, poll until `ACTIVE`, run structured generation, and auto-delete both remote Gemini files and local temp files in a `finally` block.
-- **Step 4 — Structured Rendering & Isolated Fragments:** Pydantic `CampaignOutput` populates the Blueprint strip and all 3 tabs deterministically; `@st.fragment` isolates Tab 2 cover image generation and the Governance Gate so actions never wipe generated tabs.
+- **Step 4 — Structured Rendering & Isolated Fragments:** Pydantic `CampaignOutput` populates 4 result tabs deterministically (**Strategy** — 4Ps/KPIs/A-B blueprint + WeCom push, **Douyin Script**, **Xiaohongshu Post**, **Compliance & Prompt**); `@st.fragment` isolates cover image generation and the Governance Gate so actions never wipe generated tabs.
 - **Step 5 — Human Governance & Audit Export:** Marketer reviews 4 automated compliance badges, approves or flags for revision, and exports the **CRM Dispatch & Audit Log (`.csv`)**.
+- **Guided Workflow UI:** A 5-step progress indicator (Input → Targeting → Generate → Review → Approve), a collapsible **Campaign settings** panel, a live **agent run log** with an elapsed-time timer during generation, segment colour-coding (Prospect = mint, Green Star = green, At-Risk Gold = gold), and a **Campaign history** selector to reopen any earlier campaign.
+- **Dispatch Tab:** Appears once the current campaign is approved or flagged; holds the CRM Dispatch & Audit Log (one row per campaign, updated in place when a decision changes), a **Change a decision** control for any logged campaign, and the `.csv` export.
 
 ---
 
