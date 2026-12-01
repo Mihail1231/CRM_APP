@@ -1722,12 +1722,12 @@ render_html(
 # ---------------------------------------------------------------------------
 
 has_campaign = st.session_state.campaign_result is not None
-_steps = ["Input", "Targeting", "Generate", "Review", "Approve"]
+_steps = ["Input", "Targeting", "Generate", "Review & Approve"]
 _decided = has_campaign and any(
     e.get("_run_id") == st.session_state.campaign_run_id for e in st.session_state.crm_dispatch_log
 )
-_done = 5 if _decided else (3 if has_campaign else 0)
-_current = set() if _decided else ({3, 4} if has_campaign else {0, 1})
+_done = 4 if _decided else (3 if has_campaign else 0)
+_current = set() if _decided else ({3} if has_campaign else {0, 1})
 _parts = []
 for _i, _label in enumerate(_steps):
     _cls = "done" if _i < _done else ("current" if _i in _current else "")
@@ -2233,7 +2233,7 @@ if st.session_state.campaign_result is not None:
         with st.expander("One-Click Copy AIGC Video Prompts", expanded=False):
             for idx, shot in enumerate(campaign.video_script.storyboard, start=1):
                 st.caption(f"Shot {idx} ({shot.timestamp})")
-                st.code(shot.aigc_video_prompt, language="text")
+                st.code(shot.aigc_video_prompt, language="text", wrap_lines=True)
 
     # ---- TAB 2: Xiaohongshu (RedNote) Post & Cover Visual ----
     with tab2:
@@ -2337,13 +2337,13 @@ if st.session_state.campaign_result is not None:
             mime="text/plain",
         )
         with st.expander("Full 5-step prompt sent to Gemini", expanded=False):
-            st.code(st.session_state.assembled_prompt, language="markdown")
+            st.code(st.session_state.assembled_prompt, language="markdown", wrap_lines=True)
 
         with st.expander("Raw Structured JSON Output (Pydantic CampaignOutput)", expanded=False):
             try:
                 st.json(json.loads(st.session_state.campaign_raw_json))
             except Exception:
-                st.code(st.session_state.campaign_raw_json, language="json")
+                st.code(st.session_state.campaign_raw_json, language="json", wrap_lines=True)
 
     # ---- DISPATCH TAB: CRM Dispatch & Audit Log (only once something was approved/rejected) ----
     if has_dispatch_log:
