@@ -961,6 +961,19 @@ div[data-baseweb="tab-highlight"], div[data-baseweb="tab-border"] { display: non
 [data-testid="stTabs"] [role="tab"] > div:empty, [data-testid="stTabs"] [role="tab"] > span:empty { display: none !important; }
 [data-testid="stTabs"] [role="tab"][aria-selected="true"] { background-image: none !important; outline: none !important; }
 [data-testid="stTabs"] [role="tablist"] + div:empty, [data-testid="stTabs"] [role="tablist"] ~ div:empty { display: none !important; }
+[data-testid="stStatusWidget"] { display: none !important; }
+.sbux-block { margin: 3rem 0 1.25rem 0; padding-top: 1.6rem; border-top: 2px solid #D4E9E2; }
+.sbux-block-first { margin-top: 0.5rem; }
+.sbux-block-eyebrow { display: block; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #00754A; margin-bottom: 0.35rem; }
+.sbux-block h2 { font-size: 1.55rem; font-weight: 800; color: #1E3932; margin: 0 0 0.3rem 0; padding: 0; }
+.sbux-block p { font-size: 0.92rem; color: #55635E; margin: 0; }
+.sbux-campaign-title { font-size: 1.75rem; font-weight: 800; color: #00754A; line-height: 1.25; margin: 0.2rem 0 0.9rem 0; }
+.sbux-video-proof { background: #F6EEDC; border: 1px solid #E5D3A8; border-left: 6px solid #CBA258; border-radius: 14px; padding: 1rem 1.2rem; margin: 0.4rem 0 1rem 0; }
+.sbux-video-proof .vp-title { font-weight: 800; color: #1E3932; margin-bottom: 0.4rem; }
+.sbux-guide ol { margin: 0.2rem 0 0.4rem 1.1rem; padding: 0; }
+.sbux-guide li { margin-bottom: 0.35rem; color: #364540; }
+.sbux-queue-link { display: inline-block; margin-top: 0.4rem; padding: 0.55rem 1.3rem; border-radius: 999px; background: #00754A; color: #FFFFFF !important; font-weight: 700; text-decoration: none !important; }
+.sbux-queue-link:hover { background: #1E3932; }
 </style>
 
 """
@@ -1328,17 +1341,6 @@ def upsert_dispatch_entry(entry: dict) -> None:
 @st.fragment
 def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) -> None:
     """Human-in-the-Loop Governance Gate & CRM Dispatch Audit Log isolated in a fragment."""
-    render_html(
-        f"""
-        <div class="sbux-gov-header">
-            <div class="sbux-card-title" style="margin-bottom: 0.25rem;">{icon("shield")}Human-in-the-Loop Governance Gate &amp; CRM Dispatch</div>
-            <div style="font-size: 0.86rem; color: #55635E;">
-                Agentic safety checkpoint: review brand guardrails, 4Ps blueprint, and PIPL opt-in copy before queuing for Starbucks China CRM execution.
-            </div>
-        </div>
-        """
-    )
-
     reviewer_note = st.text_input(
         "Reviewer Comment / Revision Note (Optional)",
         placeholder="e.g., Approved for Shanghai Tier-1 WeCom opt-in pilot — or specify creative edits needed",
@@ -1401,7 +1403,7 @@ def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) ->
         )
         st.session_state.dispatch_notice = (
             "success",
-            "Campaign approved and logged as **Queued for Execution**. See it in the **DISPATCH** tab.",
+            "Campaign approved and logged as **Queued for Execution** in the Campaign Queue.",
         )
         st.rerun(scope="app")
 
@@ -1421,7 +1423,7 @@ def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) ->
         )
         st.session_state.dispatch_notice = (
             "warning",
-            "Campaign flagged as **Revision Requested**. See it in the **DISPATCH** tab.",
+            "Campaign flagged as **Revision Requested** in the Campaign Queue.",
         )
         st.rerun(scope="app")
 
@@ -1429,19 +1431,12 @@ def render_governance_gate(campaign: CampaignOutput, meta: dict, run_id: int) ->
     if notice:
         kind, msg = notice
         (st.success if kind == "success" else st.warning)(msg)
-        if st.session_state.get("result_tabs") != "DISPATCH" and st.button(
-            "Open DISPATCH tab →",
-            type="primary",
-            key=f"btn_open_dispatch_{run_id}",
-            on_click=open_dispatch_tab,
-        ):
-            st.rerun(scope="app")
+        render_html('<a href="#campaign-queue" class="sbux-queue-link">Go to the Campaign Queue ↓</a>')
 
 
 def render_dispatch_log(run_id: int) -> None:
-    """CRM Dispatch & Audit Log (shown in the DISPATCH tab once a campaign is approved or rejected)."""
+    """Campaign Queue: CRM dispatch & audit log of every approved or flagged campaign."""
     if st.session_state.crm_dispatch_log:
-        st.markdown("##### CRM Dispatch & Audit Log")
         log_rows_html = []
         for entry in st.session_state.crm_dispatch_log:
             status_cls = (
@@ -1547,6 +1542,8 @@ def segment_theme(segment: str) -> dict:
 
 
 def _save_cover_to_history() -> None:
+    if st.session_state.campaign_result is None:
+        return
     for entry in st.session_state.campaign_history:
         if entry["run_id"] == st.session_state.campaign_run_id:
             entry["cover_image_bytes"] = st.session_state.cover_image_bytes
@@ -1554,10 +1551,32 @@ def _save_cover_to_history() -> None:
             entry["cover_image_note"] = st.session_state.cover_image_note
 
 
+def start_new_campaign() -> None:
+    """Callback: clear the current campaign and reset the inputs (history and queue are kept)."""
+    _save_cover_to_history()
+    st.session_state.campaign_result = None
+    st.session_state.campaign_raw_json = ""
+    st.session_state.assembled_prompt = ""
+    st.session_state.campaign_meta = {}
+    st.session_state.agent_steps = []
+    st.session_state.cover_image_bytes = None
+    st.session_state.cover_image_model = ""
+    st.session_state.cover_image_note = None
+    st.session_state.dispatch_notice = None
+    st.session_state.active_preset_notice = None
+    st.session_state.result_tabs = "STRATEGY"
+    st.session_state.history_pick = 0
+    for k in ("ui_input_mode", "ui_direct_drink", "ui_direct_notes", "ui_segment", "ui_voice"):
+        st.session_state.pop(k, None)
+
+
 def load_campaign_from_history() -> None:
-    """Callback: show a previously generated campaign (to review, approve or reject it again)."""
+    """Callback: open a previous campaign (to review, approve or reject it again), or start a new one (0)."""
     target = st.session_state.history_pick
-    if target == st.session_state.campaign_run_id:
+    if target == 0:
+        start_new_campaign()
+        return
+    if st.session_state.campaign_result is not None and target == st.session_state.campaign_run_id:
         return
     _save_cover_to_history()
     for entry in st.session_state.campaign_history:
@@ -1576,8 +1595,13 @@ def load_campaign_from_history() -> None:
             break
 
 
-def open_dispatch_tab() -> None:
-    st.session_state.result_tabs = "DISPATCH"
+def block_header(anchor: str, eyebrow: str, title: str, subtitle: str, first: bool = False) -> None:
+    """Clear separator + heading between the main areas of the page."""
+    extra = " sbux-block-first" if first else ""
+    render_html(
+        f'<div id="{anchor}" class="sbux-block{extra}"><span class="sbux-block-eyebrow">{eyebrow}</span>'
+        f"<h2>{title}</h2><p>{subtitle}</p></div>"
+    )
 
 
 def apply_demo_preset(preset_id: str) -> None:
@@ -1694,8 +1718,8 @@ render_html(
             </div>
             <div class="sbux-nav-links">
                 <a href="#campaign-generator">CAMPAIGN GENERATOR</a>
-                <a href="#rewards-crm">REWARDS CRM</a>
-                <a href="#prompt-inspector">PROMPT INSPECTOR</a>
+                <a href="#campaign-output">CAMPAIGN OUTPUT</a>
+                <a href="#campaign-queue">CAMPAIGN QUEUE</a>
             </div>
         </div>
         <div class="sbux-nav-right">
@@ -1707,7 +1731,7 @@ render_html(
 
 render_html(
     """
-    <section class="sbux-hero" id="campaign-generator">
+    <section class="sbux-hero">
         <span class="sbux-hero-eyebrow">MKT 6013 CRM Project • Omnichannel Retention &amp; Seeding</span>
         <h1>Starbucks China "Luckin-Counter" Agentic CRM Studio</h1>
         <p>
@@ -1722,12 +1746,12 @@ render_html(
 # ---------------------------------------------------------------------------
 
 has_campaign = st.session_state.campaign_result is not None
-_steps = ["Input", "Targeting", "Generate", "Review", "Approve"]
+_steps = ["Input", "Targeting", "Generate", "Review & Approve"]
 _decided = has_campaign and any(
     e.get("_run_id") == st.session_state.campaign_run_id for e in st.session_state.crm_dispatch_log
 )
-_done = 5 if _decided else (3 if has_campaign else 0)
-_current = set() if _decided else ({3, 4} if has_campaign else {0, 1})
+_done = 4 if _decided else (3 if has_campaign else 0)
+_current = set() if _decided else ({3} if has_campaign else {0, 1})
 _parts = []
 for _i, _label in enumerate(_steps):
     _cls = "done" if _i < _done else ("current" if _i in _current else "")
@@ -1740,6 +1764,51 @@ for _i, _label in enumerate(_steps):
         f'<div class="sbux-step {_cls}"><span class="sbux-step-num" style="animation-delay:{_i * 0.12:.2f}s">{_num}</span>{_label}</div>'
     )
 render_html('<div class="sbux-steps">' + "".join(_parts) + "</div>")
+
+block_header(
+    "campaign-generator",
+    "Step 1–2 · Input &amp; targeting",
+    "Campaign Generator",
+    "Start a new campaign or reopen a previous one, then set the inputs and generate.",
+    first=True,
+)
+
+with st.expander("How to use the Studio (1-minute guide)", expanded=not has_campaign and not st.session_state.campaign_history):
+    render_html(
+        """
+        <div class="sbux-guide">
+        <ol>
+            <li><strong>Pick a starting point:</strong> click a demo preset, or choose <em>Mode 1</em> (upload a competitor video to counter) or <em>Mode 2</em> (launch a seasonal drink).</li>
+            <li><strong>Target:</strong> choose the Rewards segment (Prospect, Green Star, At-Risk Gold) and the creator voice (Official, KOL, KOS barista, KOC customer). Hover the ⓘ icons for details.</li>
+            <li><strong>Generate:</strong> the agent shows each step and a timer; the campaign plan appears below in 4 tabs.</li>
+            <li><strong>Review &amp; approve:</strong> check the Compliance tab, then approve or flag the campaign. Every decision goes to the <strong>Campaign Queue</strong> at the bottom of the page.</li>
+        </ol>
+        Tip: use <strong>Campaign</strong> below to reopen an earlier campaign or start a blank one at any time.
+        </div>
+        """
+    )
+
+if st.session_state.campaign_history:
+    _hist = st.session_state.campaign_history
+    _labels = {0: "New campaign (blank)"}
+    _labels.update({h["run_id"]: f'{h["time"]} · {h["title"]}' for h in _hist})
+    st.session_state.history_pick = (
+        st.session_state.campaign_run_id if st.session_state.campaign_result is not None else 0
+    )
+    h_col1, h_col2 = st.columns([3, 1], gap="small", vertical_alignment="bottom")
+    with h_col1:
+        st.selectbox(
+            "Campaign",
+            options=[0] + [h["run_id"] for h in _hist],
+            format_func=lambda rid: _labels.get(rid, str(rid)),
+            key="history_pick",
+            on_change=load_campaign_from_history,
+            help="Reopen a previous campaign to review, approve or reject it again, or start a blank one.",
+        )
+    with h_col2:
+        st.button("Start new campaign", width="stretch", key="btn_new_campaign", on_click=start_new_campaign)
+elif has_campaign:
+    st.button("Start new campaign", key="btn_new_campaign", on_click=start_new_campaign)
 
 if has_campaign:
     _m = st.session_state.campaign_meta
@@ -1868,20 +1937,6 @@ with st.expander(_settings_label, expanded=not has_campaign):
             help=f"**Funnel role:** {_voice['funnel_role']}\n\n**Voice:** {_voice['tone_and_style']}",
         )
 
-    if not has_campaign:
-        render_html(
-            """
-            <style>
-            .st-key-btn_generate button { position: relative; overflow: hidden; }
-            .st-key-btn_generate button::after {
-                content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
-                background: linear-gradient(100deg, transparent, rgba(255,255,255,0.30), transparent);
-                animation: sbuxShimmer 3.2s ease-in-out infinite;
-            }
-            @keyframes sbuxShimmer { 0% { left: -60%; } 55%, 100% { left: 130%; } }
-            </style>
-            """
-        )
     generate_clicked = st.button(
         "Generate CRM Counter-Campaign",
         type="primary",
@@ -1986,15 +2041,20 @@ if generate_clicked:
                         gc_run.wechat_pipl_opt_in_compliant,
                     ]
                 )
+                if video_bytes is not None:
+                    _step(f"Competitor video “{video_name}” analysed: observed details are shown at the top of the campaign plan")
                 _step(f"Brand & PIPL guardrail self-check: {passed}/4 passed")
 
                 _save_cover_to_history()
                 st.session_state.campaign_result = campaign_obj
                 st.session_state.campaign_raw_json = raw_json
                 st.session_state.assembled_prompt = assembled_prompt
-                st.session_state.campaign_run_id += 1
+                st.session_state.campaign_run_id = 1 + max(
+                    [st.session_state.campaign_run_id] + [h["run_id"] for h in st.session_state.campaign_history]
+                )
                 st.session_state.campaign_meta = {
                     "mode": input_mode_label,
+                    "video_name": video_name or "",
                     "drink": selected_drink or "AI-Selected Counter Beverage",
                     "segment": selected_segment,
                     "voice": selected_voice,
@@ -2045,17 +2105,12 @@ if st.session_state.campaign_result is not None:
     meta = st.session_state.campaign_meta
     seg_t = segment_theme(meta.get("segment", ""))
 
-    if len(st.session_state.campaign_history) > 1:
-        _hist = st.session_state.campaign_history
-        _labels = {h["run_id"]: f'{h["time"]} · {h["title"]}' for h in _hist}
-        st.session_state.history_pick = st.session_state.campaign_run_id
-        st.selectbox(
-            "Campaign history (open a previous campaign to review, approve or reject it)",
-            options=[h["run_id"] for h in _hist],
-            format_func=lambda rid: _labels.get(rid, str(rid)),
-            key="history_pick",
-            on_change=load_campaign_from_history,
-        )
+    block_header(
+        "campaign-output",
+        "Step 3 · Campaign output",
+        "Suggested Campaign Plan",
+        "Strategy, content and compliance for the selected campaign.",
+    )
 
     if st.session_state.agent_steps:
         with st.status("Agent run log", state="complete", expanded=False):
@@ -2071,18 +2126,25 @@ if st.session_state.campaign_result is not None:
             <span class="sbux-badge-neutral">{html.escape(meta.get('language', ''))}</span>
             <span class="sbux-badge">{html.escape(meta.get('model', ''))}</span>
         </div>
-        <h3 style="color: #1E3932; margin: 0.25rem 0 0.75rem 0; font-weight: 800;">{html.escape(campaign.campaign_title)}</h3>
+        <div class="sbux-campaign-title">{html.escape(campaign.campaign_title)}</div>
         """
     )
 
+    if str(meta.get("mode", "")).startswith("Mode 1"):
+        _ev = getattr(campaign.teardown, "video_evidence", "") or "No details returned by the model."
+        render_html(
+            f"""
+            <div class="sbux-video-proof">
+                <div class="vp-title">{icon("search")}Competitor video analysed: {html.escape(meta.get("video_name", "") or "uploaded clip")}</div>
+                <div><strong>What the AI saw:</strong><br>{escape_br(_ev)}</div>
+                <div style="margin-top:0.5rem;"><strong>Hook:</strong> {escape_br(campaign.teardown.hook_analysis)}</div>
+                <div style="margin-top:0.35rem;"><strong>Offer:</strong> {escape_br(campaign.teardown.offer_and_mechanic)}</div>
+            </div>
+            """
+        )
+
 
     tab_labels = ["STRATEGY", "DOUYIN SCRIPT", "XIAOHONGSHU POST", "COMPLIANCE & PROMPT"]
-    has_dispatch_log = any(
-        entry.get("_run_id") == st.session_state.campaign_run_id
-        for entry in st.session_state.crm_dispatch_log
-    )
-    if has_dispatch_log:
-        tab_labels.append("DISPATCH")
     if st.session_state.get("result_tabs") not in tab_labels:
         st.session_state.result_tabs = "STRATEGY"
     tabs = st.tabs(tab_labels, key="result_tabs", on_change="rerun")
@@ -2233,7 +2295,7 @@ if st.session_state.campaign_result is not None:
         with st.expander("One-Click Copy AIGC Video Prompts", expanded=False):
             for idx, shot in enumerate(campaign.video_script.storyboard, start=1):
                 st.caption(f"Shot {idx} ({shot.timestamp})")
-                st.code(shot.aigc_video_prompt, language="text")
+                st.code(shot.aigc_video_prompt, language="text", wrap_lines=True)
 
     # ---- TAB 2: Xiaohongshu (RedNote) Post & Cover Visual ----
     with tab2:
@@ -2337,20 +2399,21 @@ if st.session_state.campaign_result is not None:
             mime="text/plain",
         )
         with st.expander("Full 5-step prompt sent to Gemini", expanded=False):
-            st.code(st.session_state.assembled_prompt, language="markdown")
+            st.code(st.session_state.assembled_prompt, language="markdown", wrap_lines=True)
 
         with st.expander("Raw Structured JSON Output (Pydantic CampaignOutput)", expanded=False):
             try:
                 st.json(json.loads(st.session_state.campaign_raw_json))
             except Exception:
-                st.code(st.session_state.campaign_raw_json, language="json")
+                st.code(st.session_state.campaign_raw_json, language="json", wrap_lines=True)
 
-    # ---- DISPATCH TAB: CRM Dispatch & Audit Log (only once something was approved/rejected) ----
-    if has_dispatch_log:
-        with tabs[4]:
-            render_dispatch_log(run_id=st.session_state.campaign_run_id)
-
-    # ---- Human-in-the-Loop Governance Gate (approve / reject) below the tabs ----
+    # ---- Review & Approve block ----
+    block_header(
+        "review-approve",
+        "Step 4 · Human in the loop",
+        f"{icon('shield')}Review &amp; Approve",
+        "Check brand guardrails, the 4Ps blueprint and PIPL opt-in copy, then approve or flag this campaign.",
+    )
     render_governance_gate(
         campaign=campaign,
         meta=meta,
@@ -2362,13 +2425,25 @@ else:
         <div class="sbux-card" style="margin-top: 0.9rem;">
             <div class="sbux-card-title">Ready to Build Your Starbucks China Counter-Campaign</div>
             <p style="margin: 0; font-size: 0.92rem; color: #364540; line-height: 1.6;">
-                In <strong>Campaign settings</strong> above, select <strong>Mode 1 — Competitor Video Counter-Strike</strong>:
+                In the <strong>Campaign Generator</strong> above, open <strong>Campaign settings</strong> and select <strong>Mode 1 — Competitor Video Counter-Strike</strong>:
                 an upload field for a competitor clip (<code>.mp4</code> / <code>.mov</code>) appears. Or keep
                 <strong>Mode 2 — Direct Seasonal Launch</strong> to start from a Starbucks drink, no video needed.
             </p>
         </div>
         """
     )
+
+
+if st.session_state.crm_dispatch_log:
+    block_header(
+        "campaign-queue",
+        "All campaigns",
+        "Campaign Queue",
+        "Every approved or flagged campaign. Change a decision or export the log.",
+    )
+    render_dispatch_log(run_id=st.session_state.campaign_run_id)
+else:
+    render_html('<div id="campaign-queue"></div>')
 
 
 # ---------------------------------------------------------------------------

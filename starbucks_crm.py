@@ -52,13 +52,15 @@ REWARDS_SEGMENTS: dict[str, dict[str, str]] = {
         ),
         "strategic_focus": (
             "Lead with signature espresso craft, freshly roasted aroma, sensory indulgence, "
-            "and Starbucks' iconic 'Third Place' warmth."
+            "and a warm in-store welcome."
         ),
         "cta_requirement": (
-            "Drive opt-in Starbucks China App or WeChat Mini Program signup with a first-cup welcome perk "
-            "(Welcome-tier onboarding without cheap discount framing)."
+            "Prospects are NOT yet reachable 1-on-1 (no WeCom contact, no Official Account follow). Acquisition happens on "
+            "public channels (Douyin, Xiaohongshu, in-store QR codes): drive them to scan a QR code to follow the Starbucks China "
+            "WeChat Official Account and join Rewards in the Mini Program, unlocking a Welcome-tier first-cup perk "
+            "(no cheap discount framing). The 1-on-1 message is only the welcome sent right AFTER they join."
         ),
-        "primary_channels": "Starbucks China App, WeChat Mini Program (Starbucks Now 啡快)",
+        "primary_channels": "Douyin, Xiaohongshu, in-store QR codes → WeChat Official Account & Mini Program sign-up (Starbucks Now 啡快)",
         "kpi_targets": "CPA (Cost per Acquisition), ROAS (Return on Ad Spend), Mini Program Sign-Up Conversion Rate",
     },
     "Green Star Member (Semi-Active / Frequency Push)": {
@@ -320,7 +322,7 @@ class FourPs(BaseModel):
         description="Segment-matched Starbucks Rewards value mechanic (Welcome perk, Star-progress pastry bundle, or Gold exclusive double-Star/upgrade)."
     )
     place: str = Field(
-        description="Omnichannel execution across Starbucks China ~8,000+ Third Place stores, Starbucks China App, Starbucks Now (啡快), Starbucks Delivers (专星送), and Online Coffee Mall."
+        description="Omnichannel execution across Starbucks China ~8,000+ stores, Starbucks China App, Starbucks Now (啡快), Starbucks Delivers (专星送), and Online Coffee Mall."
     )
 
 
@@ -353,6 +355,13 @@ class TeardownAnalysis(BaseModel):
     mode_label: str = Field(
         description="Header label: 'Competitor Viral Teardown' in Video Mode or 'Seasonal Market Opportunity Breakdown' in Direct Mode."
     )
+    video_evidence: str = Field(
+        description=(
+            "VIDEO MODE ONLY: 2–3 concrete, observable details proving the uploaded competitor clip was actually watched "
+            "(what appears in the first seconds, on-screen text or price shown, product, setting, music/pacing), as short bullet-like "
+            "sentences. DIRECT MODE: exactly 'N/A — no video uploaded'."
+        )
+    )
     hook_analysis: str = Field(
         description="Competitor's 0-5s viral hook breakdown (Video Mode) or high-impact seasonal attention hook opportunity (Direct Mode)."
     )
@@ -366,7 +375,7 @@ class TeardownAnalysis(BaseModel):
         description="Strategic weakness in competitor's play (e.g., commoditization, low emotional loyalty) or unmet market/craft gap (Direct Mode)."
     )
     starbucks_counter_angle: str = Field(
-        description="Internal CRM strategy explaining how Starbucks China (~8,000+ stores under the April 2026 Boyu Capital JV) counters via craft, Third Place warmth, and Rewards exclusivity without price-war discounting."
+        description="Internal CRM strategy explaining how Starbucks China (~8,000+ stores under the April 2026 Boyu Capital JV) counters via craft, service, and Rewards exclusivity without price-war discounting."
     )
 
 
@@ -389,7 +398,7 @@ class StoryboardShot(BaseModel):
 
 class DouyinVideoScript(BaseModel):
     hook_0_5s: ScriptBeat = Field(description="0–5s Hook beat designed to stop the scroll immediately.")
-    craft_proof_5_20s: ScriptBeat = Field(description="5–20s Craft & Proof beat highlighting espresso craft, sensory richness, customization, or Third Place warmth.")
+    craft_proof_5_20s: ScriptBeat = Field(description="5–20s Craft & Proof beat highlighting espresso craft, sensory richness, or customization.")
     cta_20_30s: ScriptBeat = Field(description="20–30s Segment-Specific CTA beat aligned with the chosen Starbucks Rewards RFM segment.")
     storyboard: List[StoryboardShot] = Field(
         description="5 to 6 sequential shots covering 0:00 to 0:30 with timestamps, visual/camera angles, voiceover/overlays, and copy-paste AIGC video prompts."
@@ -443,7 +452,13 @@ class CampaignOutput(BaseModel):
     xiaohongshu: XiaohongshuPost = Field(description="Complete Xiaohongshu (RedNote) seeding post, SEO hashtag split, and 3:4 cover image prompt.")
     geo_snippet: GEOSnippet = Field(description="Generative Engine Optimization (GEO) target AI query and fact-dense answer-first citation snippet.")
     wecom_push_copy: str = Field(
-        description="Short, warm, non-spammy 1-on-1 WeCom / WeChat Mini Program trigger message personalized to the selected RFM tier, respecting explicit PIPL opt-in consent and zero competitor naming."
+        description=(
+            "Short, warm, non-spammy 1-on-1 WeCom / WeChat Mini Program message for customers who have ALREADY opted in. "
+            "For the Prospect / Welcome segment this is the FIRST welcome message, sent right AFTER the prospect joins via the "
+            "public-channel CTA (QR code → Official Account / Mini Program sign-up): thank them for joining and explain how to use "
+            "the welcome perk; NEVER ask them to sign up. For existing members it is a personalized trigger message. "
+            "Respect explicit PIPL opt-in consent and zero competitor naming."
+        )
     )
     guardrail_self_check: GuardrailCheck = Field(description="Brand guardrail and PIPL privacy compliance verification.")
 
@@ -593,11 +608,11 @@ You are a Senior Agentic CRM Strategist & Omnichannel Creative Director for **St
 ### 3. Goal
 Generate a cohesive, immediately executable Starbucks China CRM campaign package containing:
 1. **CRM Blueprint (`crm_blueprint`)**: Explicit **4Ps** (`product`, `price`, `promotion`, `place`), recommended `campaign_period`, exactly **3 segment-matched `primary_kpis`** ({segment['kpi_targets']}), and an actionable **`ab_test`** (`control_hook`, `variant_hook`, `hypothesis`, `success_metric`).
-2. **Strategic Teardown / Market Opportunity Card (`teardown`)** diagnosing how Starbucks China (~8,000+ stores under the April 2026 Boyu Capital JV) wins this segment without entering a price war.
+2. **Strategic Teardown / Market Opportunity Card (`teardown`)** — in Video Mode, first fill `video_evidence` with concrete details you actually observed in the uploaded clip, so the marketer can verify the video was analysed, and base the hook, pacing and offer analysis on that clip — diagnosing how Starbucks China (~8,000+ stores under the April 2026 Boyu Capital JV) wins this segment without entering a price war.
 3. **30-Second Douyin / Reels Video Script (`video_script`)** structured cleanly into `0–5s Hook`, `5–20s Craft & Proof`, and `20–30s Segment-Specific CTA`, plus a **5–6 shot Storyboard** with copy-paste AIGC video prompts.
 4. **Xiaohongshu (RedNote) Seeding Post (`xiaohongshu`)** written authentically in the **{voice_key}** voice, with a clickable emoji title, scannable body copy, actionable ordering/pairing/Rewards callout, separated **Short-Tail** vs. **Long-Tail SEO Hashtags**, and a **3:4 Portrait Cover Image Prompt**.
 5. **GEO Readiness Snippet (`geo_snippet`)**: A natural consumer AI search query (`target_ai_query`) + a 2–3 sentence `answer_first_summary` packed with unambiguous Starbucks China brand, drink, anchor price (~¥30–¥35), and WeChat Mini Program (`Starbucks Now 啡快` / `Starbucks Delivers 专星送`) entities designed for AI search citation.
-6. **1-on-1 WeCom / WeChat Mini Program Push Copy (`wecom_push_copy`)**: A concise, warm, non-spammy opt-in trigger message tailored to `{segment_key}` respecting China PIPL privacy consent.
+6. **1-on-1 WeCom / WeChat Mini Program Push Copy (`wecom_push_copy`)**: A concise, warm, non-spammy message tailored to `{segment_key}` respecting China PIPL privacy consent. Only customers who already opted in can receive it: for a Prospect / Welcome campaign, write the welcome message sent right AFTER they join through the public-channel CTA (never a message asking them to sign up).
 7. **Guardrail & Privacy Self-Check (`guardrail_self_check`)** verifying 100% brand and PIPL opt-in compliance.
 
 ### 4. Format & Style
@@ -610,6 +625,7 @@ Generate a cohesive, immediately executable Starbucks China CRM campaign package
 ### 5. Constraints
 {guardrail_lines}
 - Distinguish clearly between the internal strategic sections (`teardown`, `crm_blueprint`) and ALL consumer-facing fields (`video_script`, `storyboard`, `xiaohongshu`, `geo_snippet`, `wecom_push_copy`): consumer-facing content MUST NEVER mention any competitor brand name or RMB 9.9 pricing.
+- Use the phrase "Third Place" AT MOST ONCE in the whole campaign, and only when the campaign is about the in-store experience; prefer concrete wording (a warm seat, a barista greeting). Never use it in delivery (专星送) or 啡快 pick-up messaging.
 - `wecom_push_copy` MUST read like a respectful opt-in member service message (never urgent spam) and explicitly respect separate user consent for location or personalized offers.
 - Every CTA MUST explicitly match the `{segment_key}` RFM lifecycle objective and official Starbucks China channels (`Starbucks China App`, `Starbucks Now 啡快`, `Starbucks Delivers 专星送`, `Online Coffee Mall`, or `Starbucks Reserve` where relevant).
 """
